@@ -1,421 +1,729 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FF Arena Pro - Esports Tournament Platform</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>FF Arena Pro</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        darkBg: '#0B0F19',
-                        cardBg: '#131B2E',
-                        brandOrange: '#FF5500',
-                        brandGold: '#FFB800',
-                        brandSuccess: '#00E676',
-                        mutedText: '#94A3B8'
-                    },
-                    fontFamily: {
-                        rajdhani: ['Rajdhani', 'sans-serif'],
-                        inter: ['Inter', 'sans-serif']
-                    }
-                }
-            }
-        }
-    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #0B0F19; color: #FFFFFF; user-select: none; }
-        .heading-font { font-family: 'Rajdhani', sans-serif; }
-        .btn-glow { background: linear-gradient(135deg, #FF5500 0%, #FF8800 100%); box-shadow: 0 4px 20px rgba(255, 85, 0, 0.4); }
-        .card-border { border: 1px solid #1E293B; }
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-thumb { background: #FF5500; border-radius: 2px; }
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #080C14;
+            color: #FFFFFF;
+            user-select: none;
+            overflow-x: hidden;
+        }
+        .heading-font {
+            font-family: 'Rajdhani', sans-serif;
+            letter-spacing: 0.5px;
+        }
+        /* Safe Area Padding for notch & status bar */
+        .safe-top {
+            padding-top: max(42px, env(safe-area-inset-top));
+        }
+        .safe-bottom {
+            padding-bottom: max(20px, env(safe-area-inset-bottom));
+        }
+        .glass-card {
+            background: linear-gradient(180deg, rgba(19, 27, 46, 0.95) 0%, rgba(13, 19, 33, 0.95) 100%);
+            border: 1px solid rgba(255, 85, 0, 0.15);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        }
+        .glow-btn {
+            background: linear-gradient(135deg, #FF5500 0%, #FF2200 100%);
+            box-shadow: 0 4px 15px rgba(255, 85, 0, 0.45);
+        }
+        .glow-btn:active {
+            transform: scale(0.97);
+        }
+        .tag-gradient {
+            background: linear-gradient(90deg, rgba(255, 85, 0, 0.2) 0%, rgba(255, 184, 0, 0.05) 100%);
+            border-left: 3px solid #FF5500;
+        }
+        /* Hide scrollbars */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
     </style>
 </head>
-<body class="pb-28 max-w-md mx-auto min-h-screen relative selection:bg-brandOrange selection:text-white">
+<body class="max-w-md mx-auto min-h-screen relative flex flex-col justify-between">
 
-    <!-- Top Navbar -->
-    <header class="sticky top-0 z-50 bg-[#0B0F19]/95 backdrop-blur-md px-4 py-3.5 border-b border-[#1E293B] flex justify-between items-center">
-        <div class="flex items-center space-x-2.5">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brandOrange to-brandGold flex items-center justify-center shadow-lg shadow-brandOrange/30">
-                <i data-lucide="flame" class="w-5 h-5 text-white"></i>
+    <!-- Top Safe Area & Header (Fixed status bar overlap) -->
+    <header class="sticky top-0 z-50 bg-[#080C14]/95 backdrop-blur-xl border-b border-slate-800/80 px-4 pb-3 safe-top shadow-xl">
+        <div class="flex items-center justify-between">
+            <!-- Logo -->
+            <div class="flex items-center space-x-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#FF3300] to-[#FF8800] p-0.5 shadow-lg shadow-orange-600/30">
+                    <div class="w-full h-full bg-[#0B0F19] rounded-[10px] flex items-center justify-center">
+                        <span class="text-xl">🔥</span>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold heading-font tracking-wider bg-gradient-to-r from-orange-400 via-orange-500 to-amber-400 bg-clip-text text-transparent leading-none">
+                        FF ARENA PRO
+                    </h1>
+                    <p class="text-[10px] text-slate-400 font-medium tracking-widest mt-0.5" id="txt-subtitle">ESPORTS & TOURNEYS</p>
+                </div>
             </div>
-            <div>
-                <h1 class="text-xl font-bold heading-font text-brandOrange tracking-wide leading-none">FF ARENA PRO</h1>
-                <span class="text-[10px] text-mutedText tracking-widest uppercase">Esports & Tournaments</span>
-            </div>
-        </div>
-        <div class="flex items-center space-x-2">
-            <!-- Language Switcher -->
-            <button onclick="toggleLanguage()" id="langBtn" class="px-2.5 py-1 rounded-lg bg-[#131B2E] card-border text-xs font-semibold text-brandGold flex items-center space-x-1">
-                <i data-lucide="globe" class="w-3.5 h-3.5"></i>
-                <span id="langText">BN</span>
-            </button>
-            <!-- Wallet Badge -->
-            <div onclick="switchTab('wallet')" class="flex items-center space-x-1.5 bg-[#131B2E] card-border px-3 py-1.5 rounded-full cursor-pointer hover:border-brandOrange/50 transition">
-                <i data-lucide="wallet" class="w-4 h-4 text-brandGold"></i>
-                <span class="text-xs font-bold text-white" id="headerWallet">₹250</span>
+
+            <!-- Action Controls (Language + Wallet) -->
+            <div class="flex items-center space-x-2">
+                <!-- Language Switcher -->
+                <button onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700/80 text-xs font-bold text-amber-400 flex items-center space-x-1 shadow active:scale-95 transition">
+                    <span>🌐</span>
+                    <span id="lang-btn-text">EN</span>
+                </button>
+
+                <!-- Wallet Button -->
+                <button onclick="switchTab('wallet')" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500/10 to-orange-500/20 border border-amber-500/40 text-xs font-bold text-amber-400 flex items-center space-x-1.5 shadow active:scale-95 transition">
+                    <span>💰</span>
+                    <span id="wallet-badge-amt">₹250</span>
+                </button>
             </div>
         </div>
     </header>
 
-    <!-- Main Container Content -->
-    <main class="p-4" id="mainContainer">
-        <!-- Dynamic content injected here -->
+    <!-- Main Content Area -->
+    <main class="flex-1 px-4 pt-4 pb-28">
+
+        <!-- TAB 1: TOURNAMENTS (HOME) -->
+        <div id="tab-tournaments" class="space-y-4">
+
+            <!-- Banner / Announce -->
+            <div class="rounded-2xl p-4 bg-gradient-to-r from-orange-950/40 via-slate-900 to-amber-950/30 border border-orange-500/20 relative overflow-hidden">
+                <div class="relative z-10">
+                    <div class="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 text-[10px] font-bold uppercase mb-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse"></span>
+                        <span id="txt-fair-badge">100% Verified Matches</span>
+                    </div>
+                    <h2 class="text-base font-bold text-white heading-font" id="txt-banner-title">OFFICIAL FF BATTLE ROYALE</h2>
+                    <p class="text-xs text-slate-400 mt-0.5" id="txt-banner-desc">Instant Prize Transfer • No Cheating • Safe Room ID</p>
+                </div>
+                <div class="absolute -right-4 -bottom-6 text-7xl opacity-10">🎮</div>
+            </div>
+
+            <!-- Filter Categories -->
+            <div class="flex items-center space-x-2 overflow-x-auto no-scrollbar py-1">
+                <button onclick="filterMatches('all', this)" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-orange-500 text-white shadow-md shadow-orange-500/30 whitespace-nowrap">All Matches</button>
+                <button onclick="filterMatches('low', this)" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 whitespace-nowrap">₹5 - ₹20</button>
+                <button onclick="filterMatches('mid', this)" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 whitespace-nowrap">₹30 - ₹50</button>
+                <button onclick="filterMatches('high', this)" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 whitespace-nowrap">₹100 - ₹300</button>
+                <button onclick="filterMatches('pro', this)" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 whitespace-nowrap">₹500 - ₹1000</button>
+            </div>
+
+            <!-- Match Container (Dynamically rendered) -->
+            <div id="match-list" class="space-y-4">
+                <!-- Matches will be populated via JS -->
+            </div>
+        </div>
+
+        <!-- TAB 2: MY MATCHES -->
+        <div id="tab-my-matches" class="hidden space-y-4">
+            <h2 class="text-lg font-bold heading-font text-white flex items-center justify-between">
+                <span id="txt-joined-title">My Registered Matches</span>
+                <span class="text-xs bg-slate-800 text-orange-400 px-2 py-1 rounded" id="joined-count">0 Matches</span>
+            </h2>
+
+            <div id="joined-list" class="space-y-3">
+                <div class="p-8 text-center text-slate-500 rounded-2xl border border-slate-800/80 bg-slate-900/30">
+                    <span class="text-4xl block mb-2">🎯</span>
+                    <p class="text-sm" id="txt-no-joined">You haven't joined any match yet!</p>
+                    <button onclick="switchTab('tournaments')" class="mt-3 px-4 py-2 rounded-xl text-xs font-bold glow-btn text-white">Join Matches Now</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: WALLET -->
+        <div id="tab-wallet" class="hidden space-y-5">
+            <!-- Balance Card -->
+            <div class="rounded-2xl p-5 bg-gradient-to-br from-slate-900 via-[#131B2E] to-slate-950 border border-slate-800 relative shadow-2xl">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs text-slate-400 font-medium" id="txt-wallet-title">Total Wallet Balance</p>
+                        <h3 class="text-3xl font-extrabold text-amber-400 mt-1 heading-font" id="wallet-main-amt">₹250.00</h3>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-[11px] font-bold">100% Safe</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-slate-800">
+                    <div>
+                        <p class="text-[11px] text-slate-400" id="txt-deposit-label">Deposit Cash</p>
+                        <p class="text-base font-bold text-white">₹150.00</p>
+                    </div>
+                    <div>
+                        <p class="text-[11px] text-slate-400" id="txt-winnings-label">Winnings (Withdrawable)</p>
+                        <p class="text-base font-bold text-emerald-400">₹100.00</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 mt-4">
+                    <button onclick="openDepositModal()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center space-x-1.5 shadow-lg shadow-emerald-700/30 active:scale-95 transition">
+                        <span>➕</span>
+                        <span id="btn-add-money">Add Money</span>
+                    </button>
+                    <button onclick="openWithdrawModal()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 font-bold text-xs flex items-center justify-center space-x-1.5 active:scale-95 transition">
+                        <span>💸</span>
+                        <span id="btn-withdraw">Withdraw</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Payment Rules Card -->
+            <div class="rounded-2xl p-4 bg-slate-900/60 border border-slate-800 text-xs text-slate-300 space-y-2">
+                <h4 class="font-bold text-white flex items-center space-x-1">
+                    <span>⚡</span>
+                    <span id="txt-instant-upi">Instant UPI Payment Guidelines:</span>
+                </h4>
+                <ul class="list-disc list-inside text-[11px] space-y-1 text-slate-400">
+                    <li id="txt-pay-rule-1">Send payment to official UPI and submit 12-digit UTR/Ref number.</li>
+                    <li id="txt-pay-rule-2">Withdrawals processed within 15-30 minutes directly to your PhonePe/GPay/Paytm.</li>
+                    <li id="txt-pay-rule-3">Minimum withdrawal is ₹50. Zero hidden fee.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- TAB 4: FAIR PLAY & ANTI-CHEAT RULES -->
+        <div id="tab-rules" class="hidden space-y-4">
+            <div class="rounded-2xl p-4 bg-red-950/30 border border-red-500/30">
+                <h3 class="text-base font-bold text-red-400 heading-font flex items-center space-x-1.5">
+                    <span>🛡️</span>
+                    <span id="txt-rules-heading">Fair Play & Anti-Cheat Policy</span>
+                </h3>
+                <p class="text-xs text-slate-300 mt-1" id="txt-rules-sub">Zero tolerance for hackers, mod menus, and fake screenshots.</p>
+            </div>
+
+            <div class="space-y-3" id="rules-content-box">
+                <!-- Populated dynamically based on language -->
+            </div>
+        </div>
+
     </main>
 
-    <!-- Bottom Navigation Bar -->
-    <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-[#0B0F19]/95 backdrop-blur-lg border-t border-[#1E293B] px-3 py-2 flex justify-around items-center z-50">
-        <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center py-1 px-3 text-brandOrange transition">
-            <i data-lucide="gamepad-2" class="w-5 h-5 mb-1"></i>
-            <span class="text-[11px] font-semibold" data-i18n="navHome">Matches</span>
+    <!-- Bottom Navigation Bar (Fixed for mobile thumb) -->
+    <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-[#0B0F19]/95 backdrop-blur-xl border-t border-slate-800 px-3 py-2 z-50 flex justify-around items-center safe-bottom">
+        <button onclick="switchTab('tournaments')" id="nav-btn-tournaments" class="flex flex-col items-center text-orange-500 transition">
+            <span class="text-xl">🏆</span>
+            <span class="text-[11px] font-semibold mt-0.5" id="nav-txt-matches">Matches</span>
         </button>
-        <button onclick="switchTab('myMatches')" id="nav-myMatches" class="flex flex-col items-center py-1 px-3 text-mutedText hover:text-white transition">
-            <i data-lucide="shield-check" class="w-5 h-5 mb-1"></i>
-            <span class="text-[11px] font-semibold" data-i18n="navMyMatches">My Matches</span>
+        <button onclick="switchTab('my-matches')" id="nav-btn-my-matches" class="flex flex-col items-center text-slate-400 hover:text-slate-200 transition">
+            <span class="text-xl">🎮</span>
+            <span class="text-[11px] font-semibold mt-0.5" id="nav-txt-joined">My Matches</span>
         </button>
-        <button onclick="switchTab('wallet')" id="nav-wallet" class="flex flex-col items-center py-1 px-3 text-mutedText hover:text-white transition">
-            <i data-lucide="credit-card" class="w-5 h-5 mb-1"></i>
-            <span class="text-[11px] font-semibold" data-i18n="navWallet">Wallet</span>
+        <button onclick="switchTab('wallet')" id="nav-btn-wallet" class="flex flex-col items-center text-slate-400 hover:text-slate-200 transition">
+            <span class="text-xl">💳</span>
+            <span class="text-[11px] font-semibold mt-0.5" id="nav-txt-wallet">Wallet</span>
         </button>
-        <button onclick="switchTab('rules')" id="nav-rules" class="flex flex-col items-center py-1 px-3 text-mutedText hover:text-white transition">
-            <i data-lucide="book-open" class="w-5 h-5 mb-1"></i>
-            <span class="text-[11px] font-semibold" data-i18n="navRules">Fair Play</span>
-        </button>
-        <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center py-1 px-3 text-mutedText hover:text-white transition">
-            <i data-lucide="user" class="w-5 h-5 mb-1"></i>
-            <span class="text-[11px] font-semibold" data-i18n="navProfile">Profile</span>
+        <button onclick="switchTab('rules')" id="nav-btn-rules" class="flex flex-col items-center text-slate-400 hover:text-slate-200 transition">
+            <span class="text-xl">📜</span>
+            <span class="text-[11px] font-semibold mt-0.5" id="nav-txt-rules">Rules</span>
         </button>
     </nav>
 
-    <!-- JavaScript Application Logic -->
-    <script>
-        let currentLang = 'en'; // 'en' or 'bn'
-        let currentTab = 'home';
-        let userWallet = 250;
-        let myJoinedMatches = ['tour_001'];
+    <!-- PRIZE BREAKDOWN MODAL -->
+    <div id="prize-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-[#101726] border border-orange-500/40 rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                <h3 class="text-lg font-bold text-white heading-font" id="modal-match-title">Match Prize Distribution</h3>
+                <button onclick="closePrizeModal()" class="text-slate-400 hover:text-white text-xl">✕</button>
+            </div>
+            
+            <div class="space-y-2.5 text-xs" id="modal-prize-content">
+                <!-- Dynamically filled -->
+            </div>
 
-        const translations = {
-            en: {
-                navHome: "Matches",
-                navMyMatches: "My Matches",
-                navWallet: "Wallet",
-                navRules: "Rules",
-                navProfile: "Profile",
-                upcomingTournaments: "Upcoming Tournaments",
+            <button onclick="closePrizeModal()" class="w-full py-2.5 rounded-xl glow-btn text-white font-bold text-xs">
+                OK, Understood
+            </button>
+        </div>
+    </div>
+
+    <!-- JOIN CONFIRMATION MODAL -->
+    <div id="join-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-[#101726] border border-orange-500/40 rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl">
+            <h3 class="text-lg font-bold text-white heading-font" id="join-modal-title">Join Tournament</h3>
+            
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-slate-400 mb-1" id="lbl-ff-name">In-Game Free Fire Name:</label>
+                    <input type="text" id="input-ff-name" placeholder="e.g. ꧁★Boss★꧂" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-orange-500">
+                </div>
+                <div>
+                    <label class="block text-slate-400 mb-1" id="lbl-ff-uid">Free Fire UID (Number):</label>
+                    <input type="number" id="input-ff-uid" placeholder="e.g. 1928374650" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-orange-500">
+                </div>
+                <div class="p-3 bg-slate-900/60 rounded-xl border border-slate-800 text-[11px] text-slate-400 flex justify-between items-center">
+                    <span id="lbl-entry-fee-deduct">Entry Fee Deducted:</span>
+                    <span class="font-bold text-amber-400 text-sm" id="modal-deduct-amt">₹20</span>
+                </div>
+            </div>
+
+            <div class="flex space-x-2">
+                <button onclick="closeJoinModal()" class="w-1/2 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs" id="btn-cancel">Cancel</button>
+                <button onclick="confirmJoinMatch()" class="w-1/2 py-2.5 rounded-xl glow-btn text-white font-bold text-xs" id="btn-confirm-pay">Confirm & Pay</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DEPOSIT MODAL -->
+    <div id="deposit-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-[#101726] border border-emerald-500/40 rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                <h3 class="text-base font-bold text-white heading-font">Add Money via UPI</h3>
+                <button onclick="closeDepositModal()" class="text-slate-400 hover:text-white text-xl">✕</button>
+            </div>
+
+            <div class="text-center space-y-2">
+                <div class="bg-white p-3 rounded-xl w-36 h-36 mx-auto flex items-center justify-center shadow">
+                    <!-- UPI QR Generator (Mock Visual) -->
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=upi://pay?pa=mainuddin@upi&pn=FFArena&cu=INR" alt="UPI QR" class="w-full h-full">
+                </div>
+                <p class="text-xs text-slate-300 font-semibold">UPI ID: <span class="text-amber-400">mainuddin@upi</span></p>
+                <p class="text-[10px] text-slate-500">Pay using GPay, PhonePe, Paytm, or BHIM</p>
+            </div>
+
+            <div class="space-y-2 text-xs">
+                <div>
+                    <label class="block text-slate-400 mb-1">Enter Amount Paid (₹):</label>
+                    <input type="number" id="deposit-amt" placeholder="e.g. 50" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-slate-400 mb-1">12-Digit UTR / Transaction ID:</label>
+                    <input type="text" id="deposit-utr" placeholder="e.g. 425109876543" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500">
+                </div>
+            </div>
+
+            <button onclick="submitDeposit()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-700/40">
+                Submit Deposit Request
+            </button>
+        </div>
+    </div>
+
+    <!-- WITHDRAW MODAL -->
+    <div id="withdraw-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-[#101726] border border-amber-500/40 rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                <h3 class="text-base font-bold text-white heading-font">Withdraw Winnings</h3>
+                <button onclick="closeWithdrawModal()" class="text-slate-400 hover:text-white text-xl">✕</button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-slate-400 mb-1">Your UPI ID / PhonePe Number:</label>
+                    <input type="text" id="withdraw-upi" placeholder="yourname@okhdfcbank" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-slate-400 mb-1">Amount to Withdraw (Min ₹50):</label>
+                    <input type="number" id="withdraw-amt" placeholder="e.g. 100" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+                </div>
+            </div>
+
+            <button onclick="submitWithdraw()" class="w-full py-2.5 rounded-xl glow-btn text-white font-bold text-xs">
+                Request Withdrawal
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 11 Perfectly Calculated Tournaments: 48 Players, Fair Pool & ~18-20% Host Profit
+        const TOURNAMENTS = [
+            { id: 1, entry: 5, totalPool: 190, p1: 60, p2: 30, p3: 20, perKill: 2, map: 'Bermuda', mode: 'Solo', time: 'Today 5:00 PM', slots: 48, joined: 24, cat: 'low' },
+            { id: 2, entry: 10, totalPool: 390, p1: 130, p2: 70, p3: 30, perKill: 4, map: 'Purgatory', mode: 'Solo', time: 'Today 6:00 PM', slots: 48, joined: 32, cat: 'low' },
+            { id: 3, entry: 20, totalPool: 780, p1: 260, p2: 130, p3: 70, perKill: 8, map: 'Kalahari', mode: 'Solo', time: 'Today 7:00 PM', slots: 48, joined: 18, cat: 'low' },
+            { id: 4, entry: 30, totalPool: 1180, p1: 400, p2: 200, p3: 100, perKill: 12, map: 'Bermuda', mode: 'Duo', time: 'Today 8:00 PM', slots: 48, joined: 40, cat: 'mid' },
+            { id: 5, entry: 40, totalPool: 1560, p1: 520, p2: 280, p3: 160, perKill: 15, map: 'Alpine', mode: 'Solo', time: 'Today 9:00 PM', slots: 48, joined: 12, cat: 'mid' },
+            { id: 6, entry: 50, totalPool: 1960, p1: 680, p2: 350, p3: 170, perKill: 19, map: 'Bermuda', mode: 'Squad', time: 'Tonight 10:00 PM', slots: 48, joined: 28, cat: 'mid' },
+            { id: 7, entry: 100, totalPool: 3920, p1: 1400, p2: 720, p3: 400, perKill: 35, map: 'Purgatory', mode: 'Solo', time: 'Tomorrow 5:00 PM', slots: 48, joined: 15, cat: 'high' },
+            { id: 8, entry: 200, totalPool: 7840, p1: 2840, p2: 1400, p3: 800, perKill: 70, map: 'Bermuda', mode: 'Duo', time: 'Tomorrow 7:30 PM', slots: 48, joined: 9, cat: 'high' },
+            { id: 9, entry: 300, totalPool: 11760, p1: 4260, p2: 2100, p3: 1200, perKill: 105, map: 'Kalahari', mode: 'Squad', time: 'Tomorrow 9:00 PM', slots: 48, joined: 22, cat: 'high' },
+            { id: 10, entry: 500, totalPool: 19600, p1: 7100, p2: 3500, p3: 2000, perKill: 175, map: 'Bermuda', mode: 'Solo Pro', time: 'Sunday 6:00 PM', slots: 48, joined: 7, cat: 'pro' },
+            { id: 11, entry: 1000, totalPool: 39200, p1: 14200, p2: 7000, p3: 4000, perKill: 350, map: 'Grand Bermuda', mode: 'Squad Pro', time: 'Sunday 8:30 PM', slots: 48, joined: 16, cat: 'pro' }
+        ];
+
+        let currentLang = 'EN';
+        let walletBalance = 250;
+        let joinedMatches = [];
+        let selectedMatchToJoin = null;
+        let currentFilter = 'all';
+
+        const i18n = {
+            EN: {
+                subtitle: "ESPORTS & TOURNEYS",
+                fairBadge: "100% Verified Matches",
+                bannerTitle: "OFFICIAL FF BATTLE ROYALE",
+                bannerDesc: "Instant Prize Transfer • No Cheating • Safe Room ID",
                 prizePool: "Prize Pool",
                 entryFee: "Entry Fee",
                 perKill: "Per Kill",
-                slotsLeft: "Slots Left",
-                joinNow: "Join Now",
-                joined: "Joined",
-                map: "Map",
-                mode: "Mode",
-                roomDetails: "Room Details",
-                roomId: "Room ID",
-                roomPass: "Password",
-                notJoinedWarning: "Join this tournament to view Room ID & Password 10 minutes before match start.",
-                walletBalance: "Total Balance",
-                addMoney: "Add Money (Deposit)",
-                withdraw: "Withdraw Winning",
-                depositTitle: "Deposit Funds via UPI",
-                depositDesc: "Scan QR or pay to UPI ID, then enter UTR number below.",
-                utrPlaceholder: "Enter 12-digit UTR / Txn ID",
-                submitDeposit: "Verify & Add to Wallet",
-                rulesTitle: "Fair Play & Rules",
-                rule1Title: "1. No Hacking / Scripts",
-                rule1Desc: "Use of any third-party tool, esp, or aimbot results in permanent ban and wallet forfeiture.",
-                rule2Title: "2. Video Proof Mandatory",
-                rule2Desc: "Record your gameplay. If any dispute arises regarding kills or suspicion, admin will request screen recording.",
-                rule3Title: "3. Screenshot Verification",
-                rule3Desc: "Upload genuine final scoreboard screenshot. AI-edited or fake screenshots will lead to account suspension.",
-                profileTitle: "Player Profile",
-                freeFireUid: "Free Fire UID",
-                playerName: "Player Name",
-                saveProfile: "Save Profile",
-                successJoined: "Successfully joined tournament!"
+                slots: "Slots",
+                joinBtn: "JOIN NOW",
+                joinedBtn: "JOINED",
+                prizeDetails: "Prize Details",
+                joinedTitle: "My Registered Matches",
+                noJoined: "You haven't joined any match yet!",
+                walletTitle: "Total Wallet Balance",
+                depositLabel: "Deposit Cash",
+                winningsLabel: "Winnings (Withdrawable)",
+                addMoney: "Add Money",
+                withdraw: "Withdraw",
+                instantUPI: "Instant UPI Payment Guidelines:",
+                rule1: "Send payment to official UPI and submit 12-digit UTR/Ref number.",
+                rule2: "Withdrawals processed within 15-30 minutes directly to your PhonePe/GPay/Paytm.",
+                rule3: "Minimum withdrawal is ₹50. Zero hidden fee.",
+                rulesHeading: "Fair Play & Anti-Cheat Policy",
+                rulesSub: "Zero tolerance for hackers, mod menus, and fake screenshots.",
+                navMatches: "Matches",
+                navJoined: "My Matches",
+                navWallet: "Wallet",
+                navRules: "Rules",
+                rulesItems: [
+                    { title: "1. No Emulators or Scripts", desc: "Only mobile phones allowed. iPad/PC emulators or script hacks will lead to a permanent ban without refund." },
+                    { title: "2. Compulsory Screen Recording", desc: "Top 3 players and high-kill players must submit screen recording if requested by admins." },
+                    { title: "3. Fake Screenshot Warning", desc: "Anyone using AI or edited screenshots to claim false kills will have their account immediately suspended." },
+                    { title: "4. Room ID & Password", desc: "Room details will unlock exactly 10 minutes before the match inside the 'My Matches' tab." }
+                ]
             },
-            bn: {
-                navHome: "ম্যাচেস",
-                navMyMatches: "মাই ম্যাচ",
-                navWallet: "ওয়ালেট",
-                navRules: "নিয়মাবলী",
-                navProfile: "প্রোফাইল",
-                upcomingTournaments: "আসন্ন টুর্নামেন্টসমূহ",
-                prizePool: "প্রাইজ পুল",
+            BN: {
+                subtitle: "ই-স্পোর্টস ও টুর্নামেন্ট",
+                fairBadge: "১০০% ভেরিফাইড টুর্নামেন্ট",
+                bannerTitle: "অফিসিয়াল ফ্রি ফায়ার টুর্নামেন্ট",
+                bannerDesc: "তাত্ক্ষণিক প্রাইজ মানি • হ্যাকার মুক্ত • নিরাপদ রুম আইডি",
+                prizePool: "মোট প্রাইজ",
                 entryFee: "এন্ট্রি ফি",
                 perKill: "প্রতি কিল",
-                slotsLeft: "বাকি স্লট",
-                joinNow: "জয়েন করুন",
-                joined: "জয়েন করা হয়েছে",
-                map: "ম্যাপ",
-                mode: "মোড",
-                roomDetails: "রুম ডিটেইলস",
-                roomId: "রুম আইডি",
-                roomPass: "পাসওয়ার্ড",
-                notJoinedWarning: "ম্যাচ শুরুর ১০ মিনিট আগে রুম আইডি ও পাসওয়ার্ড দেখতে টুর্নামেন্টে জয়েন করুন।",
-                walletBalance: "মোট ব্যালেন্স",
-                addMoney: "টাকা অ্যাড করুন (ডিপোজিট)",
-                withdraw: "টাকা তুলুন (উইথড্র)",
-                depositTitle: "UPI এর মাধ্যমে টাকা জমা দিন",
-                depositDesc: "নিচের UPI আইডিতে টাকা পাঠিয়ে ১২ ডিজিটের UTR নম্বর দিন।",
-                utrPlaceholder: "১২ ডিজিটের UTR / Txn ID লিখুন",
-                submitDeposit: "যাচাই করে ওয়ালেটে যোগ করুন",
-                rulesTitle: "ফেয়ার প্লে ও নিয়মাবলী",
-                rule1Title: "১. কোনো হ্যাক বা স্ক্রিপ্ট নিষিদ্ধ",
-                rule1Desc: "যেকোনো থার্ড-পার্টি হ্যাক বা এমাট ব্যবহার করলে চিরতরে আইডি ব্যান ও ওয়ালেট জব্দ করা হবে।",
-                rule2Title: "২. ভিডিও রেকর্ড বাধ্যতামূলক",
-                rule2Desc: "খেলার সময় স্ক্রিন রেকর্ড রাখুন। সন্দেহজনক কিল বা রিপোর্টের ক্ষেত্রে এডমিন রেকর্ডিং চাইতে পারে।",
-                rule3Title: "৩. সঠিক স্ক্রিনশট সাবমিট",
-                rule3Desc: "ম্যাচ শেষে আসল স্কোরবোর্ডের স্ক্রিনশট দিন। এআই বা এডিট করা স্ক্রিনশট দিলে একাউন্ট সাসপেন্ড হবে।",
-                profileTitle: "প্লেয়ার প্রফাইল",
-                freeFireUid: "ফ্রি ফায়ার ইউআইডি (UID)",
-                playerName: "প্লেয়ারের নাম",
-                saveProfile: "প্রোফাইল সেভ করুন",
-                successJoined: "সফলভাবে টুর্নামেন্টে জয়েন করা হয়েছে!"
+                slots: "স্লট বাকি",
+                joinBtn: "জয়েন করুন",
+                joinedBtn: "জয়েন করা আছে",
+                prizeDetails: "প্রাইজ বিবরণ",
+                joinedTitle: "আমার রেজিস্টার্ড ম্যাচসমূহ",
+                noJoined: "আপনি এখনো কোনো ম্যাচে জয়েন করেননি!",
+                walletTitle: "মোট ওয়ালেট ব্যালেন্স",
+                depositLabel: "ডিপোজিট ব্যালেন্স",
+                winningsLabel: "উইনিং (উত্তোলনযোগ্য)",
+                addMoney: "টাকা অ্যাড",
+                withdraw: "উইথড্র",
+                instantUPI: "তাত্ক্ষণিক ইউপিআই পেমেন্ট নিয়মাবলী:",
+                rule1: "আমাদের অফিশিয়াল UPI-তে টাকা পাঠিয়ে ১২-সংখ্যার UTR নম্বর দিন।",
+                rule2: "উইথড্র রিকোয়েস্ট ১৫-৩০ মিনিটের ভেতর সরাসরি PhonePe/GPay/Paytm-এ পাঠানো হয়।",
+                rule3: "সর্বনিম্ন উইথড্রয়াল ₹৫০। কোনো বাড়তি চার্জ নেই।",
+                rulesHeading: "ফেয়ার প্লে ও অ্যান্টি-চিট নিয়মাবলী",
+                rulesSub: "হ্যাকিং, মোড মেনু বা ফেক স্ক্রিনশট ব্যবহারকারীদের বিরুদ্ধে কঠোর ব্যবস্থা।",
+                navMatches: "ম্যাচসমূহ",
+                navJoined: "আমার ম্যাচ",
+                navWallet: "ওয়ালেট",
+                navRules: "নিয়মাবলী",
+                rulesItems: [
+                    { title: "১. কোনো এমুলেটর বা স্ক্রিপ্ট চলবে না", desc: "শুধুমাত্র আসল মোবাইল দিয়ে খেলতে হবে। পিসি বা এমুলেটর ধরা পড়লে কোনো রিফান্ড ছাড়াই আইডি ব্যান হবে।" },
+                    { title: "২. স্ক্রিন রেকর্ডিং বাধ্যতামূলক", desc: "প্রথম ৩ জন বিজয়ী ও সর্বোচ্চ কিল করা প্লেয়ারদের খেলা সম্পূর্ণ স্ক্রিন রেকর্ড করে রাখতে হবে।" },
+                    { title: "৩. ফেক স্ক্রিনশট সাবধানতা", desc: "এআই বা এডিটিং দিয়ে ভুয়া স্ক্রিনশট বানিয়ে প্রাইজ দাবি করলে আইডি চিরতরে নিষিদ্ধ এবং টাকা বাজেয়াপ্ত হবে।" },
+                    { title: "৪. রুম আইডি ও পাসওয়ার্ড", desc: "ম্যাচ শুরু হওয়ার ঠিক ১০ মিনিট আগে 'আমার ম্যাচ' ট্যাবে রুম আইডি ও পাসওয়ার্ড পাওয়া যাবে।" }
+                ]
             }
         };
 
-        const tournamentsData = [
-            {
-                id: 'tour_001',
-                title: 'FF Solo Clash #1',
-                map: 'Bermuda',
-                mode: 'Solo',
-                entryFee: 20,
-                prizePool: 1000,
-                perKill: 10,
-                totalSlots: 48,
-                joinedSlots: 36,
-                roomId: '9845123',
-                roomPass: 'FF2026',
-                startTime: 'Today, 8:00 PM'
-            },
-            {
-                id: 'tour_002',
-                title: 'Duo Grand Battle #2',
-                map: 'Purgatory',
-                mode: 'Duo',
-                entryFee: 40,
-                prizePool: 2500,
-                perKill: 15,
-                totalSlots: 24,
-                joinedSlots: 18,
-                roomId: 'PENDING',
-                roomPass: 'PENDING',
-                startTime: 'Tomorrow, 7:30 PM'
-            },
-            {
-                id: 'tour_003',
-                title: 'Squad Championship #3',
-                map: 'Kalahari',
-                mode: 'Squad',
-                entryFee: 80,
-                prizePool: 5000,
-                perKill: 25,
-                totalSlots: 12,
-                joinedSlots: 10,
-                roomId: 'PENDING',
-                roomPass: 'PENDING',
-                startTime: 'Sunday, 6:00 PM'
-            }
-        ];
-
         function toggleLanguage() {
-            currentLang = currentLang === 'en' ? 'bn' : 'en';
-            document.getElementById('langText').innerText = currentLang.toUpperCase();
-            renderContent();
+            currentLang = currentLang === 'EN' ? 'BN' : 'EN';
+            document.getElementById('lang-btn-text').innerText = currentLang;
+            updateUITexts();
+            renderMatches();
+            renderJoinedMatches();
+            renderRules();
         }
 
-        function switchTab(tab) {
-            currentTab = tab;
-            ['home', 'myMatches', 'wallet', 'rules', 'profile'].forEach(t => {
-                const btn = document.getElementById(`nav-${t}`);
-                if(t === tab) {
-                    btn.classList.remove('text-mutedText');
-                    btn.classList.add('text-brandOrange');
+        function updateUITexts() {
+            const t = i18n[currentLang];
+            document.getElementById('txt-subtitle').innerText = t.subtitle;
+            document.getElementById('txt-fair-badge').innerText = t.fairBadge;
+            document.getElementById('txt-banner-title').innerText = t.bannerTitle;
+            document.getElementById('txt-banner-desc').innerText = t.bannerDesc;
+            document.getElementById('txt-joined-title').innerText = t.joinedTitle;
+            document.getElementById('txt-no-joined').innerText = t.noJoined;
+            document.getElementById('txt-wallet-title').innerText = t.walletTitle;
+            document.getElementById('txt-deposit-label').innerText = t.depositLabel;
+            document.getElementById('txt-winnings-label').innerText = t.winningsLabel;
+            document.getElementById('btn-add-money').innerText = t.addMoney;
+            document.getElementById('btn-withdraw').innerText = t.withdraw;
+            document.getElementById('txt-instant-upi').innerText = t.instantUPI;
+            document.getElementById('txt-pay-rule-1').innerText = t.rule1;
+            document.getElementById('txt-pay-rule-2').innerText = t.rule2;
+            document.getElementById('txt-pay-rule-3').innerText = t.rule3;
+            document.getElementById('txt-rules-heading').innerText = t.rulesHeading;
+            document.getElementById('txt-rules-sub').innerText = t.rulesSub;
+            document.getElementById('nav-txt-matches').innerText = t.navMatches;
+            document.getElementById('nav-txt-joined').innerText = t.navJoined;
+            document.getElementById('nav-txt-wallet').innerText = t.navWallet;
+            document.getElementById('nav-txt-rules').innerText = t.navRules;
+        }
+
+        function filterMatches(cat, btn) {
+            currentFilter = cat;
+            document.querySelectorAll('.filter-chip').forEach(el => {
+                el.className = 'filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 whitespace-nowrap';
+            });
+            btn.className = 'filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-orange-500 text-white shadow-md shadow-orange-500/30 whitespace-nowrap';
+            renderMatches();
+        }
+
+        function renderMatches() {
+            const listEl = document.getElementById('match-list');
+            const t = i18n[currentLang];
+            const filtered = currentFilter === 'all' ? TOURNAMENTS : TOURNAMENTS.filter(m => m.cat === currentFilter);
+
+            listEl.innerHTML = filtered.map(m => {
+                const isJoined = joinedMatches.some(j => j.id === m.id);
+                const progress = Math.round((m.joined / m.slots) * 100);
+
+                return `
+                <div class="glass-card rounded-2xl p-4 relative overflow-hidden transition duration-200">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-orange-400 bg-orange-500/10 px-2.5 py-0.5 rounded-md border border-orange-500/20">
+                            #FF-${m.id} • ${m.time}
+                        </span>
+                        <div class="flex items-center space-x-1.5">
+                            <span class="text-[10px] font-semibold bg-sky-950/80 text-sky-400 border border-sky-800/60 px-2 py-0.5 rounded">${m.map}</span>
+                            <span class="text-[10px] font-semibold bg-purple-950/80 text-purple-400 border border-purple-800/60 px-2 py-0.5 rounded">${m.mode}</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 bg-[#0B0F19]/80 rounded-xl p-3 my-3 border border-slate-800">
+                        <div>
+                            <span class="text-[10px] text-slate-400 block">${t.prizePool}</span>
+                            <span class="text-sm font-extrabold text-amber-400 heading-font">₹${m.totalPool}</span>
+                        </div>
+                        <div class="border-x border-slate-800 px-2">
+                            <span class="text-[10px] text-slate-400 block">${t.perKill}</span>
+                            <span class="text-sm font-extrabold text-orange-400 heading-font">₹${m.perKill}</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[10px] text-slate-400 block">${t.entryFee}</span>
+                            <span class="text-sm font-extrabold text-white heading-font">₹${m.entry}</span>
+                        </div>
+                    </div>
+
+                    <!-- Slots progress -->
+                    <div class="space-y-1 mb-3">
+                        <div class="flex justify-between text-[11px] font-medium">
+                            <span class="text-slate-400">${t.slots}: <strong class="text-white">${m.slots - m.joined}</strong> left</span>
+                            <span class="text-orange-400">${m.joined}/${m.slots}</span>
+                        </div>
+                        <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                            <div class="bg-gradient-to-r from-orange-500 to-amber-400 h-full rounded-full" style="width: ${progress}%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex items-center space-x-2">
+                        <button onclick="openPrizeModal(${m.id})" class="px-3 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-300 text-xs font-semibold hover:bg-slate-700 transition">
+                            👁️ ${t.prizeDetails}
+                        </button>
+                        ${isJoined ? `
+                            <button disabled class="flex-1 py-2.5 rounded-xl bg-emerald-950/80 border border-emerald-500/50 text-emerald-400 text-xs font-bold flex items-center justify-center space-x-1">
+                                <span>✓</span>
+                                <span>${t.joinedBtn}</span>
+                            </button>
+                        ` : `
+                            <button onclick="promptJoin(${m.id})" class="flex-1 py-2.5 rounded-xl glow-btn text-white text-xs font-bold tracking-wide">
+                                ${t.joinBtn} (₹${m.entry})
+                            </button>
+                        `}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderJoinedMatches() {
+            const listEl = document.getElementById('joined-list');
+            const countEl = document.getElementById('joined-count');
+            countEl.innerText = `${joinedMatches.length} Matches`;
+
+            if (joinedMatches.length === 0) {
+                listEl.innerHTML = `
+                    <div class="p-8 text-center text-slate-500 rounded-2xl border border-slate-800/80 bg-slate-900/30">
+                        <span class="text-4xl block mb-2">🎯</span>
+                        <p class="text-sm">${i18n[currentLang].noJoined}</p>
+                        <button onclick="switchTab('tournaments')" class="mt-3 px-4 py-2 rounded-xl text-xs font-bold glow-btn text-white">Join Matches Now</button>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = joinedMatches.map(m => `
+                <div class="glass-card rounded-2xl p-4 border-l-4 border-l-orange-500 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h4 class="font-bold text-white heading-font text-base">Match #${m.id} (${m.map} - ${m.mode})</h4>
+                        <span class="text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded font-bold">Registered</span>
+                    </div>
+                    <div class="p-3 bg-slate-950/70 rounded-xl border border-dashed border-orange-500/40 space-y-1">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-slate-400">Custom Room ID:</span>
+                            <span class="font-mono font-bold text-amber-400 tracking-wider">ROOM_${m.id * 892}</span>
+                        </div>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-slate-400">Password:</span>
+                            <span class="font-mono font-bold text-emerald-400 tracking-wider">${m.id * 1024}</span>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-400">⚠️ Room opens 10 mins before match. Do not share password!</p>
+                </div>
+            `).join('');
+        }
+
+        function renderRules() {
+            const container = document.getElementById('rules-content-box');
+            const items = i18n[currentLang].rulesItems;
+            container.innerHTML = items.map(item => `
+                <div class="glass-card rounded-xl p-3.5 border border-slate-800">
+                    <h4 class="text-xs font-bold text-amber-400 mb-1">${item.title}</h4>
+                    <p class="text-[11px] text-slate-300 leading-relaxed">${item.desc}</p>
+                </div>
+            `).join('');
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('main > div').forEach(el => el.classList.add('hidden'));
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+            const navs = ['tournaments', 'my-matches', 'wallet', 'rules'];
+            navs.forEach(n => {
+                const btn = document.getElementById('nav-btn-' + n);
+                if (n === tabId) {
+                    btn.className = 'flex flex-col items-center text-orange-500 transition';
                 } else {
-                    btn.classList.remove('text-brandOrange');
-                    btn.classList.add('text-mutedText');
+                    btn.className = 'flex flex-col items-center text-slate-400 hover:text-slate-200 transition';
                 }
             });
-            renderContent();
         }
 
-        function renderContent() {
-            const container = document.getElementById('mainContainer');
-            const t = translations[currentLang];
-            document.getElementById('headerWallet').innerText = `₹${userWallet}`;
+        function openPrizeModal(id) {
+            const m = TOURNAMENTS.find(x => x.id === id);
+            if (!m) return;
+            document.getElementById('modal-match-title').innerText = `Match #${m.id} Prize Pool`;
+            document.getElementById('modal-prize-content').innerHTML = `
+                <div class="flex justify-between p-2 rounded-lg bg-slate-900 border border-amber-500/30">
+                    <span class="text-amber-400 font-bold">🥇 1st Place (Booyah)</span>
+                    <span class="font-extrabold text-amber-400">₹${m.p1}</span>
+                </div>
+                <div class="flex justify-between p-2 rounded-lg bg-slate-900 border border-slate-800">
+                    <span class="text-slate-300 font-bold">🥈 2nd Place</span>
+                    <span class="font-extrabold text-slate-200">₹${m.p2}</span>
+                </div>
+                <div class="flex justify-between p-2 rounded-lg bg-slate-900 border border-slate-800">
+                    <span class="text-orange-400 font-bold">🥉 3rd Place</span>
+                    <span class="font-extrabold text-orange-300">₹${m.p3}</span>
+                </div>
+                <div class="flex justify-between p-2 rounded-lg bg-slate-900 border border-slate-800">
+                    <span class="text-emerald-400 font-bold">🎯 Per Kill Bounty</span>
+                    <span class="font-extrabold text-emerald-400">₹${m.perKill} / kill</span>
+                </div>
+                <div class="text-[10px] text-slate-400 pt-1 text-center">
+                    Total Match Collection: ₹${m.entry * m.slots} | Prize Pool: ₹${m.totalPool}
+                </div>
+            `;
+            document.getElementById('prize-modal').classList.remove('hidden');
+        }
 
-            if(currentTab === 'home') {
-                container.innerHTML = `
-                    <div class="mb-4 flex justify-between items-center">
-                        <h2 class="text-lg font-bold heading-font tracking-wide">${t.upcomingTournaments}</h2>
-                        <span class="text-xs bg-brandOrange/20 text-brandOrange px-2.5 py-1 rounded-full font-medium">Live Server</span>
-                    </div>
-                    <div class="space-y-4">
-                        ${tournamentsData.map(tour => {
-                            const isJoined = myJoinedMatches.includes(tour.id);
-                            return `
-                                <div class="bg-cardBg card-border rounded-2xl p-4 shadow-xl relative overflow-hidden">
-                                    <div class="absolute top-0 right-0 bg-gradient-to-l from-brandOrange/30 to-transparent px-4 py-1 text-[11px] font-bold text-brandGold">
-                                        ${tour.startTime}
-                                    </div>
-                                    <h3 class="text-base font-bold heading-font text-white mb-2">${tour.title}</h3>
-                                    <div class="flex flex-wrap gap-2 mb-3">
-                                        <span class="text-[11px] bg-blue-500/20 text-blue-400 px-2.5 py-0.5 rounded-md font-medium">${t.map}: ${tour.map}</span>
-                                        <span class="text-[11px] bg-purple-500/25 text-purple-300 px-2.5 py-0.5 rounded-md font-medium">${t.mode}: ${tour.mode}</span>
-                                        <span class="text-[11px] bg-brandGold/2நு text-brandGold px-2.5 py-0.5 rounded-md font-medium">${t.perKill}: ₹${tour.perKill}</span>
-                                    </div>
-                                    <div class="grid grid-cols-2 gap-2 bg-[#0B0F19] p-3 rounded-xl mb-3 border border-[#1E293B]">
-                                        <div>
-                                            <span class="text-[11px] text-mutedText block">${t.prizePool}</span>
-                                            <span class="text-base font-bold text-brandGold">₹${tour.prizePool}</span>
-                                        </div>
-                                        <div>
-                                            <span class="text-[11px] text-mutedText block">${t.entryFee}</span>
-                                            <span class="text-base font-bold text-white">₹${tour.entryFee}</span>
-                                        </div>
-                                    </div>
-                                    <div class="flex justify-between items-center mb-3 text-xs text-mutedText">
-                                        <span>${t.slotsLeft}: <strong class="text-white">${tour.totalSlots - tour.joinedSlots}/${tour.totalSlots}</strong></span>
-                                        <div class="w-28 bg-[#1E293B] h-2 rounded-full overflow-hidden">
-                                            <div class="bg-brandOrange h-full" style="width: ${(tour.joinedSlots/tour.totalSlots)*100}%"></div>
-                                        </div>
-                                    </div>
-                                    ${isJoined ? 
-                                        `<button disabled class="w-full py-2.5 rounded-xl bg-green-500/20 text-brandSuccess font-bold text-xs uppercase flex items-center justify-center space-x-2 border border-green-500/40">
-                                            <i data-lucide="check-circle" class="w-4 h-4"></i>
-                                            <span>${t.joined}</span>
-                                        </button>` :
-                                        `<button onclick="joinTournament('${tour.id}', ${tour.entryFee})" class="w-full py-2.5 rounded-xl btn-glow font-bold text-xs uppercase text-white transition active:scale-95">
-                                            ${t.joinNow} (₹${tour.entryFee})
-                                        </button>`
-                                    }
-                                </div>
-                            `;
-                        }).join('')}
-                    </div>
-                `;
-            } else if(currentTab === 'myMatches') {
-                const joinedTournaments = tournamentsData.filter(tour => myJoinedMatches.includes(tour.id));
-                container.innerHTML = `
-                    <div class="mb-4">
-                        <h2 class="text-lg font-bold heading-font tracking-wide">${t.navMyMatches}</h2>
-                    </div>
-                    <div class="space-y-4">
-                        ${joinedTournaments.length === 0 ? `<p class="text-sm text-mutedText text-center py-10">No matches joined yet.</p>` :
-                            joinedTournaments.map(tour => `
-                                <div class="bg-cardBg card-border rounded-2xl p-4 shadow-xl">
-                                    <h3 class="text-base font-bold heading-font text-white mb-2">${tour.title}</h3>
-                                    <div class="bg-[#0B0F19] p-3 rounded-xl mb-3 border border-[#1E293B] space-y-2">
-                                        <div class="flex justify-between text-xs">
-                                            <span class="text-mutedText">${t.roomId}:</span>
-                                            <span class="font-mono font-bold text-brandOrange">${tour.roomId}</span>
-                                        </div>
-                                        <div class="flex justify-between text-xs">
-                                            <span class="text-mutedText">${t.roomPass}:</span>
-                                            <span class="font-mono font-bold text-brandGold">${tour.roomPass}</span>
-                                        </div>
-                                    </div>
-                                    <p class="text-[11px] text-mutedText italic">${t.notJoinedWarning}</p>
-                                </div>
-                            `).join('')
-                        }
-                    </div>
-                `;
-            } else if(currentTab === 'wallet') {
-                container.innerHTML = `
-                    <div class="mb-4">
-                        <h2 class="text-lg font-bold heading-font tracking-wide">${t.navWallet}</h2>
-                    </div>
-                    <div class="bg-gradient-to-br from-cardBg to-[#1a233a] card-border rounded-2xl p-6 mb-6 text-center shadow-xl">
-                        <span class="text-xs text-mutedText uppercase tracking-wider block mb-1">${t.walletBalance}</span>
-                        <h1 class="text-4xl font-extrabold text-brandGold heading-font mb-4">₹${userWallet}.00</h1>
-                        <div class="flex gap-3">
-                            <button onclick="alert('Redirecting to UPI Deposit Gateway...')" class="flex-1 py-3 rounded-xl btn-glow font-bold text-xs uppercase text-white shadow-lg">
-                                ${t.addMoney}
-                            </button>
-                            <button onclick="alert('Withdrawal request sent to admin UPI.')" class="flex-1 py-3 rounded-xl bg-[#1E293B] hover:bg-[#283548] font-bold text-xs uppercase text-white border border-[#2a3952]">
-                                ${t.withdraw}
-                            </button>
-                        </div>
-                    </div>
-                    <div class="bg-cardBg card-border rounded-2xl p-4">
-                        <h3 class="text-sm font-bold text-white mb-2">${t.depositTitle}</h3>
-                        <p class="text-xs text-mutedText mb-3">${t.depositDesc}</p>
-                        <div class="bg-[#0B0F19] p-3 rounded-xl mb-3 border border-[#1E293B] text-center">
-                            <span class="text-xs text-mutedText block">Official UPI ID</span>
-                            <span class="text-sm font-bold text-brandGold font-mono select-all">ffarena@paytm</span>
-                        </div>
-                        <input type="text" placeholder="${t.utrPlaceholder}" class="w-full bg-[#0B0F19] border border-[#1E293B] rounded-xl px-4 py-2.5 text-xs text-white mb-3 focus:outline-none focus:border-brandOrange">
-                        <button onclick="alert('UTR submitted successfully! Wallet will be updated within 5 mins.')" class="w-full py-2.5 rounded-xl bg-green-600 hover:bg-green-500 font-bold text-xs uppercase text-white">
-                            ${t.submitDeposit}
-                        </button>
-                    </div>
-                `;
-            } else if(currentTab === 'rules') {
-                container.innerHTML = `
-                    <div class="mb-4">
-                        <h2 class="text-lg font-bold heading-font tracking-wide">${t.rulesTitle}</h2>
-                    </div>
-                    <div class="space-y-3">
-                        <div class="bg-cardBg card-border rounded-xl p-4">
-                            <h3 class="text-sm font-bold text-brandOrange mb-1">${t.rule1Title}</h3>
-                            <p class="text-xs text-mutedText leading-relaxed">${t.rule1Desc}</p>
-                        </div>
-                        <div class="bg-cardBg card-border rounded-xl p-4">
-                            <h3 class="text-sm font-bold text-brandOrange mb-1">${t.rule2Title}</h3>
-                            <p class="text-xs text-mutedText leading-relaxed">${t.rule2Desc}</p>
-                        </div>
-                        <div class="bg-cardBg card-border rounded-xl p-4">
-                            <h3 class="text-sm font-bold text-brandOrange mb-1">${t.rule3Title}</h3>
-                            <p class="text-xs text-mutedText leading-relaxed">${t.rule3Desc}</p>
-                        </div>
-                    </div>
-                `;
-            } else if(currentTab === 'profile') {
-                container.innerHTML = `
-                    <div class="mb-4">
-                        <h2 class="text-lg font-bold heading-font tracking-wide">${t.profileTitle}</h2>
-                    </div>
-                    <div class="bg-cardBg card-border rounded-2xl p-5 space-y-4">
-                        <div>
-                            <label class="text-xs text-mutedText block mb-1.5">${t.playerName}</label>
-                            <input type="text" value="Mainuddin" class="w-full bg-[#0B0F19] border border-[#1E293B] rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-brandOrange">
-                        </div>
-                        <div>
-                            <label class="text-xs text-mutedText block mb-1.5">${t.freeFireUid}</label>
-                            <input type="text" value="1234567890" class="w-full bg-[#0B0F19] border border-[#1E293B] rounded-xl px-4 py-2.5 text-xs text-white font-mono focus:outline-none focus:border-brandOrange">
-                        </div>
-                        <button onclick="alert('Profile updated successfully!')" class="w-full py-3 rounded-xl btn-glow font-bold text-xs uppercase text-white">
-                            ${t.saveProfile}
-                        </button>
-                    </div>
-                `;
+        function closePrizeModal() {
+            document.getElementById('prize-modal').classList.add('hidden');
+        }
+
+        function promptJoin(id) {
+            const m = TOURNAMENTS.find(x => x.id === id);
+            if (!m) return;
+            selectedMatchToJoin = m;
+            document.getElementById('modal-deduct-amt').innerText = `₹${m.entry}`;
+            document.getElementById('join-modal').classList.remove('hidden');
+        }
+
+        function closeJoinModal() {
+            document.getElementById('join-modal').classList.add('hidden');
+            selectedMatchToJoin = null;
+        }
+
+        function confirmJoinMatch() {
+            const name = document.getElementById('input-ff-name').value.trim();
+            const uid = document.getElementById('input-ff-uid').value.trim();
+            if (!name || !uid) {
+                alert('Please enter your Free Fire Name and UID!');
+                return;
             }
-            lucide.createIcons();
-        }
-
-        function joinTournament(id, fee) {
-            if(userWallet < fee) {
-                alert('Insufficient balance! Please add money to your wallet.');
+            if (walletBalance < selectedMatchToJoin.entry) {
+                alert('Insufficient wallet balance! Please add money first.');
+                closeJoinModal();
                 switchTab('wallet');
                 return;
             }
-            userWallet -= fee;
-            myJoinedMatches.push(id);
-            alert(translations[currentLang].successJoined);
-            renderContent();
+
+            walletBalance -= selectedMatchToJoin.entry;
+            joinedMatches.push(selectedMatchToJoin);
+            selectedMatchToJoin.joined += 1;
+
+            updateWalletDisplay();
+            closeJoinModal();
+            renderMatches();
+            renderJoinedMatches();
+            alert(`Joined Match #${selectedMatchToJoin.id} successfully! Check 'My Matches' for room credentials.`);
         }
 
-        // Initial Render
-        renderContent();
+        function updateWalletDisplay() {
+            document.getElementById('wallet-badge-amt').innerText = `₹${walletBalance}`;
+            document.getElementById('wallet-main-amt').innerText = `₹${walletBalance}.00`;
+        }
+
+        function openDepositModal() {
+            document.getElementById('deposit-modal').classList.remove('hidden');
+        }
+        function closeDepositModal() {
+            document.getElementById('deposit-modal').classList.add('hidden');
+        }
+        function submitDeposit() {
+            const amt = parseFloat(document.getElementById('deposit-amt').value);
+            const utr = document.getElementById('deposit-utr').value.trim();
+            if (!amt || amt <= 0 || !utr || utr.length < 8) {
+                alert('Please enter valid amount and correct 12-digit UTR!');
+                return;
+            }
+            walletBalance += amt;
+            updateWalletDisplay();
+            closeDepositModal();
+            alert(`Deposit request for ₹${amt} submitted! Balance updated.`);
+        }
+
+        function openWithdrawModal() {
+            document.getElementById('withdraw-modal').classList.remove('hidden');
+        }
+        function closeWithdrawModal() {
+            document.getElementById('withdraw-modal').classList.add('hidden');
+        }
+        function submitWithdraw() {
+            const upi = document.getElementById('withdraw-upi').value.trim();
+            const amt = parseFloat(document.getElementById('withdraw-amt').value);
+            if (!upi || !amt || amt < 50) {
+                alert('Minimum withdrawal amount is ₹50 and valid UPI ID required!');
+                return;
+            }
+            if (amt > walletBalance) {
+                alert('Withdrawal amount exceeds current balance!');
+                return;
+            }
+            walletBalance -= amt;
+            updateWalletDisplay();
+            closeWithdrawModal();
+            alert(`Withdrawal request of ₹${amt} sent successfully! Money will be credited in 15 mins.`);
+        }
+
+        // Init
+        updateUITexts();
+        renderMatches();
+        renderJoinedMatches();
+        renderRules();
     </script>
 </body>
 </html>
